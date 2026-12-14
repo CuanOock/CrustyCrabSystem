@@ -1,6 +1,7 @@
 # 🍔 Crusty API
 
 The **Crusty API** is the backend REST API for the Crusty Crab restaurant application.
+Front end for web app and mobile app can be found in other branches of this repo
 
 It provides the backend functionality required by the web and Android applications, including customer accounts, authentication, menu management, shopping carts, orders, payments, staff and administrator management, delivery addresses, customer reviews, rewards, and the Crabby Bot dialogue assistant.
 
