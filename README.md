@@ -1,960 +1,363 @@
-# 🍔 Crusty API
+# 🦀 The Crusty Crab – MVC Frontend
+### ASP.NET Core Restaurant Ordering & Management System
 
-The **Crusty API** is the backend REST API for the Crusty Crab restaurant application.
+The Crusty Crab MVC Frontend is the customer-facing and restaurant-management web application developed as part of The Crusty Crab restaurant ordering platform.
 
-It provides the backend functionality required by the web and Android applications, including customer accounts, authentication, menu management, shopping carts, orders, payments, staff and administrator management, delivery addresses, customer reviews, rewards, and the Crabby Bot dialogue assistant.
+Built using ASP.NET Core MVC and .NET 10, the application provides an interface for customers to browse menus, manage shopping carts, place orders, and interact with restaurant services. It also provides management interfaces for staff and administrators.
 
-The API is built using **ASP.NET Core Web API** and connects to a **MySQL** database using **Entity Framework Core**.
+The MVC application communicates with the CrustyAPI backend through a central HTTP API client. The backend must be running for API-dependent functionality to work.
 
----
+**Current development environment:** Local development. Previous Azure deployments are no longer active.
 
-## 🛠️ Technologies Used
+# YouTube Video Demo
 
-- ASP.NET Core Web API
-- C#
-- .NET 10
-- Entity Framework Core 9
-- MySQL
-- Pomelo.EntityFrameworkCore.MySql
-- BCrypt.Net-Next
-- REST API architecture
+Watch the Crusty Crab application demonstration:
+
+[![Watch the demonstration](https://img.youtube.com/vi/wARdxpGVP3A/0.jpg)](https://youtu.be/wARdxpGVP3A)
 
 ---
 
-# 📁 Project Structure
+## 📋 Features
+
+### Customer Features
+
+- Browse available menu items.
+- View menu item descriptions, prices, and images.
+- Add menu items to a shopping cart.
+- Adjust shopping cart quantities.
+- Select spice levels and available add-ons.
+- Choose between collection and delivery.
+- Manage delivery addresses.
+- Manage saved payment methods.
+- Place restaurant orders.
+- View order information.
+- Receive order and payment confirmation.
+- Interact with CrabbyBot for restaurant FAQs.
+
+### 🎡 Spin the Wheel
+
+The MVC application includes a post-order Spin the Wheel feature.
+
+After successfully placing an order, eligible customers can access a spinning wheel through the order confirmation page.
+
+The feature includes:
+
+- A wheel interface displayed after order placement.
+- Eligibility handling for the spinning feature.
+- JavaScript-driven wheel animation.
+- CSS transformations for the spinning effect.
+- Backend API integration for the associated spin functionality.
+
+The wheel animation is handled on the frontend, while the backend API supports the feature's server-side operations.
+
+### Staff and Administration
+
+- Access the management portal.
+- Create, edit, and remove menu items.
+- Upload menu item images.
+- Toggle menu item availability.
+- Manage restaurant staff.
+- Manage administrators.
+- View and update orders.
+- Manage payment methods.
+- Update payment status.
+
+---
+
+## 🏗️ Architecture
+
+The MVC application follows the Model-View-Controller architectural pattern.
+
+Its primary responsibility is presenting the application's functionality through web interfaces and communicating with the backend API.
 
 ```text
-CrustyAPI/
+       ┌──────────────────────────┐
+       │      Customer / Staff    │
+       │         Browser          │
+       └─────────────┬────────────┘
+                     │
+                     ▼
+       ┌──────────────────────────┐
+       │    ASP.NET Core MVC      │
+       │                          │
+       │ Controllers              │
+       │ Models                   │
+       │ Razor Views              │
+       │ JavaScript / CSS         │
+       └─────────────┬────────────┘
+                     │
+                     ▼
+       ┌──────────────────────────┐
+       │      CrustyApiClient     │
+       │       HTTP Client        │
+       └─────────────┬────────────┘
+                     │
+                     │ REST API
+                     ▼
+       ┌──────────────────────────┐
+       │        CrustyAPI         │
+       │   ASP.NET Core Web API   │
+       └──────────────────────────┘
+```
+
+### MVC Responsibilities
+
+| Component | Responsibility |
+|---|---|
+| Models | Represent application data and view models |
+| Views | Render the user interface using Razor |
+| Controllers | Handle incoming requests and application workflows |
+| Services | Handle communication with external services, including CrustyAPI |
+| wwwroot | Contains frontend CSS, JavaScript, images and other static assets |
+
+The MVC application does not directly communicate with MySQL. Database operations are handled by the backend API.
+
+---
+
+## 💻 Technologies
+
+### Backend Integration
+
+- ASP.NET Core Web API
+- REST API communication
+- HTTP Client
+- JSON data exchange
+
+### Frontend
+
+- ASP.NET Core MVC
+- .NET 10
+- Razor Views
+- HTML5
+- CSS3
+- JavaScript
+- Bootstrap and custom styling
+
+### Development Tools
+
+- Visual Studio
+- Visual Studio Code
+- Git and GitHub
+- .NET SDK
+- Postman for API testing, where applicable
+
+---
+
+## 📁 Project Structure
+
+The MVC application follows a structured ASP.NET Core MVC project layout.
+
+```text
+CrustyCrab/
 │
 ├── Controllers/
 │   ├── AuthController.cs
-│   ├── CustomerController.cs
-│   ├── DeliveryAddressController.cs
-│   ├── MenuController.cs
 │   ├── CartController.cs
-│   ├── OrderController.cs
-│   ├── PaymentController.cs
-│   ├── AdminStaffController.cs
-│   ├── CrabbyBotController.cs
-│   ├── ReviewController.cs
-│   └── RewardController.cs
-│
-├── Data/
-│   ├── AppDbContext.cs
-│   └── AdminSeeder.cs
-│
-├── DTOs/
-│   ├── AuthDTOs.cs
-│   ├── CustomerDTOs.cs
-│   ├── DeliveryAddressDTOs.cs
-│   ├── MenuDTOs.cs
-│   ├── CartDTOs.cs
-│   ├── OrderDTOs.cs
-│   ├── PaymentDTOs.cs
-│   ├── AdminStaffDTOs.cs
-│   ├── CrabbyBotDTOs.cs
-│   ├── ReviewDTOs.cs
-│   └── RewardDTOs.cs
+│   ├── CheckoutController.cs
+│   ├── CustomerController.cs
+│   ├── ManagerController.cs
+│   ├── MenuController.cs
+│   └── ...
 │
 ├── Models/
-│   ├── Customer.cs
-│   ├── AdminUser.cs
-│   ├── DeliveryAddress.cs
-│   ├── MenuItem.cs
-│   ├── Cart.cs
-│   ├── CartItem.cs
-│   ├── Order.cs
-│   ├── OrderItem.cs
-│   ├── Payment.cs
-│   ├── PaymentMethod.cs
-│   ├── CustomerPaymentMethod.cs
-│   ├── CustomerReview.cs
-│   ├── CustomerReward.cs
-│   └── Staff.cs
+│   ├── ApiModels.cs
+│   ├── CheckoutViewModel.cs
+│   └── ...
 │
 ├── Services/
-│   ├── AuthService.cs
-│   ├── CustomerService.cs
-│   ├── DeliveryAddressService.cs
-│   ├── MenuService.cs
-│   ├── CartService.cs
-│   ├── OrderService.cs
-│   ├── PaymentService.cs
-│   ├── AdminStaffService.cs
-│   ├── CrabbyBotService.cs
-│   ├── GeoapifyService.cs
-│   ├── ReviewService.cs
-│   └── RewardService.cs
+│   └── CrustyApiClient.cs
 │
-├── Images/
+├── Views/
+│   ├── Auth/
+│   ├── Cart/
+│   ├── Checkout/
+│   ├── Customer/
+│   ├── Manager/
+│   ├── Menu/
+│   └── Shared/
+│
+├── wwwroot/
+│   ├── css/
+│   ├── js/
+│   └── images/
 │
 ├── appsettings.json
 ├── Program.cs
-└── CrustyAPI.csproj
+└── CrustyCrab.csproj
 ```
 
 ---
 
-# ⚙️ Prerequisites
+## 🔌 Backend API Integration
 
-Before running the API, ensure the following software is installed:
+The MVC frontend communicates with the CrustyAPI backend through the `CrustyApiClient` service.
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-- [MySQL Server](https://dev.mysql.com/downloads/mysql/)
-- [MySQL Workbench](https://dev.mysql.com/downloads/workbench/)
-- Visual Studio or another .NET-compatible IDE
+The client centralises HTTP communication between the frontend and backend.
 
----
+Operations handled through this integration include:
 
-# 🗄️ Database Configuration
+- Customer authentication.
+- Customer management.
+- Menu retrieval and management.
+- Menu item image uploads.
+- Cart operations.
+- Order creation and management.
+- Delivery address management.
+- Payment method management.
+- Payment creation and status updates.
+- Staff management.
+- Administrator management.
+- CrabbyBot requests.
+- Spin the Wheel functionality.
 
-The API uses MySQL as its database provider through Entity Framework Core.
+### API Configuration
 
-The database is named:
+The API base URL is configured through the MVC application's configuration.
 
-```text
-crusty_crab_db
-```
-
-## 1. Configure MySQL
-
-Start your local MySQL Server and connect to it using MySQL Workbench.
-
-Create the database if it does not already exist:
-
-```sql
-CREATE DATABASE crusty_crab_db;
-```
-
-The database must contain the tables required by the API before it can start successfully.
-
-The API's `AppDbContext` defines the database entities and their relationships. The current startup configuration does not automatically create the database tables.
-
-## 2. Create `appsettings.json`
-
-The `appsettings.json` file is not included in the repository because it contains environment-specific configuration and database credentials.
-
-In the root of the `CrustyAPI` project, create a new file named:
+For local development, the current API address is:
 
 ```text
-appsettings.json
+https://localhost:7098/
 ```
 
-Copy the following configuration into it:
+Example configuration:
 
 ```json
 {
-  "Logging": {
-    "LogLevel": {
-      "Default": "Information",
-      "Microsoft.AspNetCore": "Warning"
-    }
-  },
-  "ConnectionStrings": {
-    "DefaultConnection": "server=localhost;port=3306;database=crusty_crab_db;user=YOUR_MYSQL_USERNAME;password=YOUR_MYSQL_PASSWORD;"
-  },
-  "AllowedHosts": "*"
+  "Api": {
+    "BaseUrl": "https://localhost:7098/"
+  }
 }
 ```
 
-Replace the placeholders with your own MySQL Server credentials.
+The configured address must match the address on which the backend API is running.
 
-- `YOUR_MYSQL_USERNAME`: Your MySQL username.
-- `YOUR_MYSQL_PASSWORD`: Your MySQL password.
+The API URL is centralised in configuration rather than hardcoded throughout the frontend.
 
-These are the credentials used to connect to your local MySQL Server through MySQL Workbench.
-
-The API retrieves the connection string using:
-
-```csharp
-builder.Configuration.GetConnectionString("DefaultConnection");
-```
-
-**Important:** Do not commit your personal `appsettings.json` or database credentials to GitHub.
+**Important:** The MVC application depends on CrustyAPI. Starting the frontend without the backend running will cause API-dependent operations to fail.
 
 ---
 
-# 🚀 Running the API
+## 🎡 Spin the Wheel – Frontend Implementation
 
-Once MySQL is running, the database has been prepared, and `appsettings.json` has been configured:
+The Spin the Wheel feature is integrated into the post-order experience.
 
-Open a terminal in the `CrustyAPI` project directory and run:
+The MVC application provides the order confirmation page and the interactive wheel interface.
 
-```powershell
-dotnet restore
-dotnet build
-dotnet run
-```
+The feature uses:
 
-The API runs locally on:
+- Razor Views to render the wheel interface.
+- Server-provided eligibility information to control whether the wheel can be used.
+- JavaScript to control the spinning interaction.
+- CSS transformations to animate the wheel.
+- Backend API communication for the associated spin functionality.
+
+The wheel's visual rotation is performed on the client side, while the backend handles the server-side functionality associated with the feature.
+
+The feature is available as part of the order confirmation workflow rather than as a standalone menu or shopping cart function.
+
+---
+
+## 🛒 Ordering Workflow
+
+The MVC frontend supports the following customer ordering workflow:
 
 ```text
-HTTPS: https://localhost:7098
-HTTP:  http://localhost:5083
+Browse Menu
+     ↓
+Select Menu Item
+     ↓
+Choose Spice Level / Add-ons
+     ↓
+Add to Cart
+     ↓
+Checkout
+     ↓
+Choose Collection / Delivery
+     ↓
+Choose Payment Method
+     ↓
+Create Order
+     ↓
+Create Payment
+     ↓
+Update Payment Status
+     ↓
+Order Confirmation
+     ↓
+Spin the Wheel (Eligible Customers)
 ```
 
-For Postman testing, the HTTPS address can be used:
-
-```text
-https://localhost:7098
-```
-
-During development, you may need to trust your local ASP.NET Core development certificate:
-
-```powershell
-dotnet dev-certs https --trust
-```
+Customers can also proceed directly to checkout for individual menu items where supported.
 
 ---
 
-# 🔐 Authentication
+## 💳 Payment Handling
 
-The API supports separate customer and administrator authentication.
+The frontend supports payment methods managed through the backend API.
 
-Passwords are hashed using **BCrypt.Net-Next** before being stored in the database.
-
-## Customer Login
-
-### `POST /api/auth/customer/login`
-
-Logs a customer into the application.
-
-The user can provide their email address as the identifier together with their password.
-
-### Request
-
-```json
-{
-  "identifier": "patrick@krustykrab.com",
-  "password": "patrick123"
-}
-```
-
-### Response
-
-```json
-{
-  "success": true,
-  "userId": 1,
-  "username": "Patrick",
-  "role": "Customer",
-  "message": "Login successful."
-}
-```
-
----
-
-## Admin Login
-
-### `POST /api/auth/admin/login`
-
-Authenticates an administrator using their admin account.
-
-### Request
-
-```json
-{
-  "identifier": "admin",
-  "password": "password123"
-}
-```
-
-The API verifies the supplied password against the securely hashed password stored in the database.
-
----
-
-# 👤 Customer Endpoints
-
-## Get All Customers
-
-### `GET /api/customer`
-
-Returns all registered customers.
-
-Passwords are not returned to the client.
-
----
-
-## Get Customer
-
-### `GET /api/customer/{id}`
-
-Returns a specific customer using their Customer ID.
+Saved customer payment methods display masked card information using the final four digits rather than exposing complete card numbers.
 
 Example:
 
 ```text
-GET /api/customer/1
+•••• •••• •••• 1234
 ```
+
+Card security information such as CVC is not stored with saved payment methods and must be entered when required.
+
+**Payment implementation:** The current payment workflow is simulated for the project. It does not connect to a live banking or payment gateway.
 
 ---
 
-## Create Customer
+## 🤖 CrabbyBot
 
-### `POST /api/customer`
+The MVC application includes CrabbyBot, a predefined restaurant FAQ assistant.
 
-Creates a new customer account.
+CrabbyBot provides responses to common restaurant-related questions, including:
 
-### Request
+- Menu information.
+- Ordering.
+- Collection.
+- Delivery.
+- Payment.
+- Restaurant information.
 
-```json
-{
-  "firstName": "Patrick",
-  "lastName": "Star",
-  "phoneNumber": "0812345678",
-  "emailAddress": "patrick@example.com",
-  "password": "patrick123"
-}
-```
-
-The API hashes the password before storing it in the database.
-
-Duplicate email addresses are rejected.
+It uses predefined responses rather than a generative AI service.
 
 ---
 
-## Update Customer
+## 🔐 Authentication and Security
 
-### `PUT /api/customer/{id}`
+The MVC frontend supports separate customer and administrator login flows.
 
-Updates an existing customer's information.
+Customer authentication includes:
 
-Example:
+- Email or identifier-based login.
+- Password verification.
+- BCrypt password hashing handled by the backend.
+
+The MVC frontend maintains authenticated user state using server-side session data.
+
+Administrative functionality is restricted through role checks within the MVC application, with backend authorisation handled by the API where implemented.
+
+Saved payment methods display masked card information instead of exposing complete card numbers.
+
+---
+
+## 👤 Initial Administrator Account
+
+The CrustyAPI backend includes an administrator seeding mechanism that automatically creates an initial administrator account when the application is first configured.
+
+The seeding logic is implemented in:
 
 ```text
-PUT /api/customer/1
+CrustyAPI/Data/AdminSeeder.cs
 ```
-
----
-
-## Delete Customer
-
-### `DELETE /api/customer/{id}`
-
-Deletes a customer.
-
-The database is configured so that related delivery addresses and carts can be removed through the customer relationship.
-
----
-
-# 📍 Delivery Address Endpoints
-
-## Get All Delivery Addresses
-
-### `GET /api/deliveryaddress`
-
-Returns all delivery addresses stored in the database.
-
----
-
-## Get Delivery Address
-
-### `GET /api/deliveryaddress/{id}`
-
-Returns a specific delivery address.
-
-Example:
-
-```text
-GET /api/deliveryaddress/1
-```
-
----
-
-## Get Customer Addresses
-
-### `GET /api/deliveryaddress/customer/{customerId}`
-
-Returns all delivery addresses belonging to a particular customer.
-
-Example:
-
-```text
-GET /api/deliveryaddress/customer/1
-```
-
----
-
-## Create Delivery Address
-
-### `POST /api/deliveryaddress`
-
-Creates a new delivery address for a customer.
-
-### Request
-
-```json
-{
-  "suburb": "Sandton",
-  "houseNumber": "123",
-  "streetName": "Main Street",
-  "buildingType": "House",
-  "customerID": 1
-}
-```
-
----
-
-## Update Delivery Address
-
-### `PUT /api/deliveryaddress/{id}`
-
-Updates an existing delivery address.
-
----
-
-## Delete Delivery Address
-
-### `DELETE /api/deliveryaddress/{id}`
-
-Deletes a delivery address.
-
----
-
-# 🍔 Menu Endpoints
-
-## Get Menu
-
-### `GET /api/menu`
-
-Returns the available menu items.
-
-This endpoint is used by the web and Android applications to retrieve menu data.
-
-Menu items contain information such as:
-
-- Item name
-- Description
-- Price
-- Category
-- Availability
-- Image URL
-
----
-
-## Get Menu Item
-
-### `GET /api/menu/{id}`
-
-Returns one specific menu item.
-
-Example:
-
-```text
-GET /api/menu/1
-```
-
----
-
-## Create Menu Item
-
-### `POST /api/menu`
-
-Creates a new menu item.
-
-### Request
-
-```json
-{
-  "itemName": "Krabby Patty",
-  "description": "A delicious Krabby Patty.",
-  "price": 59.99,
-  "category": "Burgers",
-  "availability": true,
-  "imageUrl": "/Images/Menu/krabby-patty.jpg"
-}
-```
-
----
-
-## Update Menu Item
-
-### `PUT /api/menu/{id}`
-
-Updates an existing menu item.
-
-This can be used by administrators to change:
-
-- Name
-- Description
-- Price
-- Category
-- Availability
-- Image URL
-
----
-
-## Delete Menu Item
-
-### `DELETE /api/menu/{id}`
-
-Deletes a menu item.
-
----
-
-# 🛒 Cart Endpoints
-
-## Create Cart
-
-### `POST /api/cart`
-
-Creates a shopping cart for a customer.
-
-The API prevents a customer from unnecessarily creating multiple carts.
-
----
-
-## Get Cart
-
-### `GET /api/cart/{id}`
-
-Returns a cart and its cart items.
-
-Example:
-
-```text
-GET /api/cart/1
-```
-
----
-
-## Get Customer Cart
-
-### `GET /api/cart/customer/{customerId}`
-
-Returns the cart belonging to a particular customer.
-
-Example:
-
-```text
-GET /api/cart/customer/1
-```
-
----
-
-## Add Item to Cart
-
-### `POST /api/cart/{cartId}/items`
-
-Adds a menu item to a customer's cart.
-
-### Request
-
-```json
-{
-  "menuItemID": 1,
-  "quantity": 2
-}
-```
-
-The API obtains the current menu price from the database rather than trusting a price supplied by the client.
-
----
-
-## Update Cart Item
-
-### `PUT /api/cart/items/{cartItemId}`
-
-Changes the quantity of an item already in the cart.
-
-### Request
-
-```json
-{
-  "quantity": 3
-}
-```
-
-The cart total is recalculated after the update.
-
----
-
-## Remove Cart Item
-
-### `DELETE /api/cart/items/{cartItemId}`
-
-Removes an item from the cart.
-
-The cart total is recalculated afterwards.
-
----
-
-# 📦 Order Endpoints
-
-## Get All Orders
-
-### `GET /api/order`
-
-Returns all orders.
-
-This can be used by the administration side of the application to view orders.
-
----
-
-## Get Order
-
-### `GET /api/order/{id}`
-
-Returns a specific order and its order items.
-
-Example:
-
-```text
-GET /api/order/1
-```
-
----
-
-## Get Customer Orders
-
-### `GET /api/order/customer/{customerId}`
-
-Returns the orders belonging to a particular customer.
-
-Example:
-
-```text
-GET /api/order/customer/1
-```
-
----
-
-## Create Order
-
-### `POST /api/order`
-
-Creates a new order.
-
-The API calculates the prices of the order items using the current prices stored in the menu database.
-
-This prevents the client from submitting an incorrect item price.
-
-### Example Request
-
-```json
-{
-  "customerID": 1,
-  "deliveryMethod": "Delivery",
-  "deliveryAddressID": 1,
-  "items": [
-    {
-      "menuItemID": 1,
-      "quantity": 2,
-      "notes": "Extra sauce"
-    }
-  ]
-}
-```
-
-The API calculates the order total automatically.
-
----
-
-## Update Order Status
-
-### `PUT /api/order/{id}/status`
-
-Updates the status of an order.
-
-### Request
-
-```json
-{
-  "orderStatus": "Preparing"
-}
-```
-
-Example order statuses can include:
-
-```text
-Pending
-Preparing
-Ready
-Completed
-Cancelled
-```
-
----
-
-# 💳 Payment Endpoints
-
-## Get Payment Methods
-
-### `GET /api/payment/methods`
-
-Returns all available payment methods.
-
----
-
-## Get Payment Method
-
-### `GET /api/payment/methods/{id}`
-
-Returns a specific payment method.
-
----
-
-## Create Payment Method
-
-### `POST /api/payment/methods`
-
-Adds a new payment method.
-
-### Request
-
-```json
-{
-  "methodName": "Card"
-}
-```
-
----
-
-## Delete Payment Method
-
-### `DELETE /api/payment/methods/{id}`
-
-Deletes a payment method.
-
----
-
-## Create Payment
-
-### `POST /api/payment`
-
-Creates a payment associated with an order.
-
-### Request
-
-```json
-{
-  "amount": 119.98,
-  "paymentStatus": "Pending",
-  "paymentMethodID": 1,
-  "orderID": 1
-}
-```
-
----
-
-## Get Payment
-
-### `GET /api/payment/{id}`
-
-Returns a specific payment.
-
-Example:
-
-```text
-GET /api/payment/1
-```
-
----
-
-## Get Order Payments
-
-### `GET /api/payment/order/{orderId}`
-
-Returns payments associated with a specific order.
-
-Example:
-
-```text
-GET /api/payment/order/1
-```
-
----
-
-## Update Payment Status
-
-### `PUT /api/payment/{id}/status`
-
-Updates the status of a payment.
-
-### Request
-
-```json
-{
-  "paymentStatus": "Paid"
-}
-```
-
----
-
-# 👨‍🍳 Staff & Admin Endpoints
-
-Staff members and administrator accounts are separate entities.
-
-A **Staff** record contains employee information, while an **Admin User** is an account that can be used to log into administrative functionality.
-
-Not every staff member needs an administrator account.
-
-## Staff
-
-### `GET /api/adminstaff/staff`
-
-Returns all staff members.
-
-### `GET /api/adminstaff/staff/{id}`
-
-Returns a specific staff member.
-
-### `POST /api/adminstaff/staff`
-
-Creates a staff member.
-
-Example:
-
-```json
-{
-  "firstName": "Squidward",
-  "lastName": "Tentacles",
-  "role": "Manager",
-  "phoneNumber": "0812345678"
-}
-```
-
-### `PUT /api/adminstaff/staff/{id}`
-
-Updates a staff member.
-
-### `DELETE /api/adminstaff/staff/{id}`
-
-Deletes a staff member.
-
----
-
-# 🔑 Admin User
-
-## Get Admin Users
-
-### `GET /api/adminstaff/admins`
-
-Returns all administrator accounts.
-
-Passwords are never returned.
-
----
-
-## Get Admin User
-
-### `GET /api/adminstaff/admins/{id}`
-
-Returns a specific administrator account.
-
----
-
-## Create Admin User
-
-### `POST /api/adminstaff/admins`
-
-Creates an administrator account.
-
-The password is hashed before being stored.
-
-An administrator can optionally be linked to an existing staff member.
-
----
-
-## Update Admin User
-
-### `PUT /api/adminstaff/admins/{id}`
-
-Updates an administrator account.
-
----
-
-## Delete Admin User
-
-### `DELETE /api/adminstaff/admins/{id}`
-
-Deletes an administrator account.
-
-Deleting an admin account does not necessarily delete the associated staff member.
-
----
-
-# ⭐ Customer Reviews
-
-The API includes functionality for customers to submit reviews and administrators to respond to them.
-
-The review functionality supports:
-
-- Customer review submissions.
-- Star ratings.
-- Written comments.
-- Administrator responses.
-
-Review records are associated with customers, while administrator responses can be linked to an administrator account.
-
----
-
-# 🎁 Customer Rewards
-
-The API includes a customer rewards system associated with orders.
-
-Reward records can store:
-
-- Customer information.
-- Associated order.
-- Prize name.
-- Discount percentage.
-- Reward code.
-
-The database uses unique indexes for order IDs and reward codes to prevent duplicate reward associations.
-
----
-
-# 🦞 Crabby Bot
-
-Crabby Bot is a predefined **dialogue/FAQ system** designed to help customers with common restaurant questions.
-
-It does not use generative AI. Instead, the API provides predefined responses and options based on the option selected by the customer.
-
-This makes the responses predictable and allows the restaurant to control the information provided to customers.
-
-## Crabby Bot Response
-
-### `POST /api/CrabbyBot`
-
-Returns a response based on the selected option.
-
-### Request
-
-```json
-{
-  "optionId": "start"
-}
-```
-
-The `start` option provides choices such as:
-
-- 🍔 Menu
-- 🚚 Delivery
-- 🛒 Ordering
-- 💳 Payments
-- 🕐 Opening Hours
-- 📞 Contact Information
-
----
-
-# 👤 Initial Administrator Account
-
-The API automatically attempts to create an initial administrator account when it starts.
-
-This is handled by `AdminSeeder.cs` in the `Data` folder.
-
-During startup, `Program.cs` creates a service scope, retrieves the `AppDbContext`, and calls:
-
-```csharp
-await AdminSeeder.SeedAsync(context);
-```
-
-The seeder checks whether an administrator with the configured username already exists.
-
-If the account does not exist, it creates the administrator and hashes the password using BCrypt before saving it to the database.
 
 ### Default Administrator Credentials
+
+The initial administrator account is configured with the following credentials:
 
 | Field | Value |
 |---|---|
@@ -962,41 +365,164 @@ If the account does not exist, it creates the administrator and hashes the passw
 | Email | `admin@crustycrab.co.za` |
 | Password | `ChangeMe123!` |
 
-The initial administrator is not linked to a staff record (`StaffId` is null).
+### How Administrator Seeding Works
 
-**Important:** These are development credentials. Change the default password before using the application in a production environment.
+The backend uses the `AdminSeeder` class to initialise an administrator account.
 
-If the administrator already exists, the seeder does not create another account or reset its password.
+The seeding process:
 
----
+1. Checks whether an administrator with the username `Admin2` already exists.
+2. If the account exists, the seeding process stops without creating a duplicate.
+3. If the account does not exist, a new administrator record is created.
+4. The password is hashed using BCrypt before being stored.
+5. The new administrator is saved to the database.
 
-# 🌐 API Integration
+The administrator is created without an associated staff record (`StaffId = null`).
 
-The Crusty API acts as the backend for the Crusty Crab applications.
+### Important Notes
 
-- **MVC Web Application:** Uses HTTP requests to retrieve and update backend data.
-- **Android Application:** Communicates with the API to access customer, menu, cart and order functionality.
+- Administrator seeding is handled by CrustyAPI, not the MVC frontend.
+- The administrator account is created in the backend database.
+- The account is only created if the specified username does not already exist.
+- The password is stored as a BCrypt hash rather than plaintext.
+- The default credentials should be changed before using the application in a real production environment.
 
-The API must be running for applications that depend on it to access backend functionality.
-
----
-
-# 🖼️ Image Storage
-
-The API serves uploaded and stored images from its local `Images` directory.
-
-The directory is configured as a static file provider in `Program.cs` and is accessible through the `/Images` request path.
-
-Menu image uploads are limited to **5 MB per image**.
+Once the backend has successfully seeded the account, it can be used to access the administrator login functionality through the MVC frontend, subject to the application's authentication configuration.
 
 ---
 
-# 📝 Important Notes
+## 🚀 Running the MVC Application Locally
 
-- MySQL Server must be running before starting the API.
-- The database and required tables must exist before the API starts.
-- Each developer must create their own `appsettings.json` with their local database credentials.
-- Do not commit personal database credentials to source control.
-- The API runs locally and is intended to be used alongside the MVC and Android applications.
-- Payment functionality is simulated and is not connected to a live payment gateway.
-- Crabby Bot uses predefined responses rather than generative AI.
+### Prerequisites
+
+Install:
+
+- .NET 10 SDK.
+- Visual Studio 2022 or later.
+- Git.
+- MySQL Server (required by the backend API).
+
+**The CrustyAPI backend must be running before starting the MVC application.**
+
+### 1. Obtain the Source Code
+
+Clone the repository:
+
+```bash
+git clone <repository-url>
+```
+
+Navigate to the MVC project directory containing `CrustyCrab.csproj`.
+
+### 2. Start the Backend API
+
+Before starting MVC, ensure the backend API is running.
+
+The API must have:
+
+- A correctly configured MySQL connection.
+- An accessible database.
+- Its required dependencies restored.
+- Its local HTTPS development environment configured.
+
+In the backend API directory:
+
+```bash
+dotnet restore
+dotnet build
+dotnet run
+```
+
+The current local API address is:
+
+```text
+https://localhost:7098
+```
+
+Keep the backend running while using the MVC application.
+
+### 3. Configure the MVC API URL
+
+Ensure the MVC application's configuration points to the running API:
+
+```json
+{
+  "Api": {
+    "BaseUrl": "https://localhost:7098/"
+  }
+}
+```
+
+Update the address if the backend is configured to use a different port.
+
+### 4. Start the MVC Frontend
+
+Open a separate terminal in the MVC project directory.
+
+Restore dependencies:
+
+```bash
+dotnet restore
+```
+
+Build the application:
+
+```bash
+dotnet build
+```
+
+Run the application:
+
+```bash
+dotnet run
+```
+
+Alternatively, open `CrustyCrab.csproj` in Visual Studio and run the application using its configured launch profile.
+
+Open the local address displayed in the terminal.
+
+### Startup Order
+
+The recommended startup sequence is:
+
+1. Start MySQL Server.
+2. Start CrustyAPI.
+3. Start the MVC frontend.
+4. Open the MVC application in your browser.
+
+If the API is unavailable, operations that require backend communication will not work correctly.
+
+---
+
+## 🌿 Git Branch
+
+The MVC frontend development work is maintained on:
+
+```text
+MVC-front-end
+```
+
+The backend API is maintained separately.
+
+This separation allows the frontend and backend to be developed and maintained independently while communicating through the REST API.
+
+---
+
+## 👥 Project Information
+
+**The Crusty Crab** was developed as a collaborative group software project for a client.
+
+The MVC frontend demonstrates:
+
+- ASP.NET Core MVC development.
+- Model-View-Controller architecture.
+- Razor-based frontend development.
+- REST API integration.
+- Customer ordering workflows.
+- Shopping cart and checkout functionality.
+- Menu and order management interfaces.
+- Interactive JavaScript functionality.
+- Post-order Spin the Wheel functionality.
+- Customer and administrator interfaces.
+
+The MVC application forms the web interface of the larger Crusty Crab restaurant ordering and management system.
