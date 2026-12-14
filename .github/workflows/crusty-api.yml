@@ -1,0 +1,38 @@
+
+name: CrustyAPI CI
+
+on:
+  push:
+    branches:
+      - CrustyAPI
+  pull_request:
+    branches:
+      - CrustyAPI
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  API_PROJECT: './CrustyAPI/CrustyAPI.csproj'
+  TEST_PROJECT: './CrustyAPI.Tests/CrustyAPI.Tests.csproj'
+
+jobs:
+  build-and-test:
+    name: Build and Test API
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore dependencies
+        run: dotnet restore ${{ env.API_PROJECT }}
+
+      - name: Build API
+        run: dotnet build ${{ env.API_PROJECT }} --configuration Release --no-restore
+
+      - name: Run Unit Tests
+        run: dotnet test ${{ env.TEST_PROJECT }} --configuration Release
